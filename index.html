@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Isabella, eu te amo ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#ffdde1;
+      --bg2:#ee9ca7;
+      --accent:#d81b60;
+      --light:#ffffffcc;
+      --shadow: 0 10px 30px rgba(0,0,0,.15);
+    }
+
+    * { box-sizing: border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(120deg, var(--bg1), var(--bg2));
+      background-size: 200% 200%;
+      animation: gradientMove 12s ease-in-out infinite;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+    }
+
+    @keyframes gradientMove{
+      0%{ background-position: 0% 50%; }
+      50%{ background-position: 100% 50%; }
+      100%{ background-position: 0% 50%; }
+    }
+
+    .container{
+      position:relative;
+      z-index:2;
+      text-align:center;
+      padding: clamp(16px, 4vw, 32px);
+      backdrop-filter: blur(6px);
+    }
+
+    .card{
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 48px);
+      box-shadow: var(--shadow);
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(36px, 8vw, 68px);
+      font-weight:700;
+      line-height:1.1;
+      color:#fff;
+      text-shadow: 0 4px 16px rgba(0,0,0,.25);
+    }
+
+    .script{
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(28px, 6vw, 52px);
+      color: var(--light);
+      margin-top: 8px;
+    }
+
+    .subtitle{
+      margin-top: 14px;
+      font-size: clamp(14px, 2.6vw, 18px);
+      color:#fff;
+      opacity:.95;
+    }
+
+    .buttons{
+      margin-top: 22px;
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+
+    button, .ghost{
+      cursor:pointer;
+      border:none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-weight:600;
+      transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .primary{
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: var(--shadow);
+    }
+    .primary:hover{ transform: translateY(-2px); }
+
+    .ghost{
+      background: transparent;
+      border: 1.5px solid #fff;
+      color:#fff;
+    }
+    .ghost:hover{ background: rgba(255,255,255,.15); }
+
+    /* Coracoes caindo */
+    .hearts{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .heart{
+      position: absolute;
+      top: -10vh;
+      font-size: clamp(16px, 3.2vw, 28px);
+      color: #ffffffcc;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.2));
+      animation: fall linear var(--dur) var(--delay) infinite;
+      will-change: transform;
+    }
+
+    @keyframes fall{
+      0%{
+        transform: translateY(-10vh) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10%{ opacity: 1; }
+      100%{
+        transform: translateY(120vh) translateX(var(--drift)) rotate(360deg);
+        opacity: .8;
+      }
+    }
+
+    /* Mensagem pop ao clicar */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background:#ffffffee;
+      color:#c2185b;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-weight:600;
+      opacity:0;
+      transition: opacity .25s ease, transform .25s ease;
+      z-index: 3;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Confete simples */
+    canvas#confetti{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Acessibilidade */
+    .sr-only{
+      position:absolute;
+      width:1px; height:1px;
+      margin:-1px; padding:0; border:0;
+      clip:rect(0 0 0 0);
+      overflow:hidden;
+      white-space:nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <div class="card">
+      <h1>Isabella, eu te amo ❤️</h1>
+      <div class="script">— do Gustavo, com todo o meu carinho</div>
+      <p class="subtitle">Hoje e sempre. Que esta página seja um lembrete do quanto você é especial ✨</p>
+
+      <div class="buttons">
+        <button class="primary" id="btnSurpresa">Clique para uma surpresa</button>
+        <button class="ghost" id="btnMusica">▶️ Tocar música</button>
+      </div>
+
+      <audio id="player" preload="none" loop>
+        <!-- Dica: troque por um arquivo seu (MP3/OGG) hospedado em algum lugar ou no mesmo repositório -->
+        <!-- Exemplo: <source src="musica.mp3" type="audio/mpeg"> -->
+      </audio>
+      <p class="subtitle" style="opacity:.85; margin-top:10px;">
+        <small>Dica: você pode adicionar uma música colocando <code>musica.mp3</code> no repositório e ajustando a tag &lt;audio&gt;.</small>
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Surpresa enviada com amor! 💘</div>
+
+  <span class="sr-only">Página romântica com corações animados e opção de música.</span>
+
+  <script>
+    // === Corações caindo ===
+    const heartsContainer = document.getElementById('hearts');
+    const HEARTS_QTD = 36; // pode aumentar/diminuir
+    const HEARTS = ['❤️','💖','💗','💓','💞','💕','💘','💝'];
+
+    function makeHeart(){
+      const span = document.createElement('span');
+      span.className = 'heart';
+      span.textContent = HEARTS[Math.floor(Math.random()*HEARTS.length)];
+      const left = Math.random() * 100;             // posição inicial
+      const drift = (Math.random() * 40 - 20) + 'vw'; // desvio lateral
+      const dur = (8 + Math.random()*8) + 's';      // duração da queda
+      const delay = (Math.random()*6) + 's';        // atraso
+      span.style.left = left + 'vw';
+      span.style.setProperty('--drift', drift);
+      span.style.setProperty('--dur', dur);
+      span.style.setProperty('--delay', delay);
+      heartsContainer.appendChild(span);
+      // remover quando sair da tela para não acumular
+      setTimeout(()=> span.remove(), 16000);
+    }
+
+    // criar alguns iniciais
+    for(let i=0;i<HEARTS_QTD;i++) makeHeart();
+    // continuar gerando
+    setInterval(makeHeart, 600);
+
+    // === Toast (mensagem pop) ===
+    const toast = document.getElementById('toast');
+    function showToast(msg='Surpresa enviada com amor! 💘'){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(()=> toast.classList.remove('show'), 2200);
+    }
+
+    // === Confete simples em canvas ===
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let W, H, pieces = [];
+    function resize(){
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function createPieces(count = 120){
+      const arr = [];
+      for(let i=0;i<count;i++){
+        arr.push({
+          x: Math.random()*W,
+          y: Math.random()*H - H,
+          r: 4 + Math.random()*6,
+          dY: 1 + Math.random()*3,
+          dX: (Math.random() - .5) * 1.2,
+          rot: Math.random()*360,
+          dRot: (Math.random() - .5)*6,
+          alpha: .7 + Math.random()*.3
+        });
+      }
+      return arr;
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      pieces.forEach(p=>{
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*1.6);
+        ctx.restore();
+
+        p.y += p.dY;
+        p.x += p.dX;
+        p.rot += p.dRot;
+
+        if(p.y > H + 20) p.y = -20;
+        if(p.x < -20) p.x = W + 20;
+        if(p.x > W + 20) p.x = -20;
+      });
+      requestAnimationFrame(draw);
+    }
+
+    // dispara confete ao clicar na surpresa
+    document.getElementById('btnSurpresa').addEventListener('click', ()=>{
+      pieces = createPieces(150);
+      draw();
+      showToast();
+    });
+
+    // tocar/pausar música
+    const player = document.getElementById('player');
+    const btnMusica = document.getElementById('btnMusica');
+    let playing = false;
+    btnMusica.addEventListener('click', async ()=>{
+      try{
+        if(!playing){
+          await player.play();
+          playing = true;
+          btnMusica.textContent = '⏸️ Pausar música';
+          showToast('Música tocando 🎵');
+        }else{
+          player.pause();
+          playing = false;
+          btnMusica.textContent = '▶️ Tocar música';
+          showToast('Música pausada ⏸️');
+        }
+      }catch(e){
+        showToast('Não foi possível tocar automaticamente. Verifique o áudio.');
+      }
+    });
+  </script>
+</body>
+</html>
